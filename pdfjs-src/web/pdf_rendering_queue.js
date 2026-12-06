@@ -21,7 +21,9 @@
 import { RenderingCancelledException } from "pdfjs-lib";
 import { RenderingStates } from "./renderable_view.js";
 
-const CLEANUP_TIMEOUT = 30000;
+import { SURFPDF_IDLE_CLEANUP_MS } from "./surfpdf_memory.js";
+
+const CLEANUP_TIMEOUT = Math.max(1000, SURFPDF_IDLE_CLEANUP_MS | 0);
 
 /**
  * Controls rendering of the views for pages and thumbnails.

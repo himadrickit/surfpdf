@@ -81,13 +81,17 @@
 
 	/* ---- commands called from native (surfpdf.c) ---- */
 	window.__surfpdf = {
-		scrollBy: function (dy) {
-			var el = document.getElementById("viewerContainer");
-			if (el) el.scrollTop += dy;
+		scrollBy: function (amount) {
+			var el = document.getElementById("viewerContainer"), a = app();
+			if (!el) return;
+			if (a && a.pdfViewer && a.pdfViewer.scrollMode === 1) el.scrollLeft += amount;
+			else el.scrollTop += amount;
 		},
 		scrollPageFraction: function (frac) {
-			var el = document.getElementById("viewerContainer");
-			if (el) el.scrollTop += el.clientHeight * frac;
+			var el = document.getElementById("viewerContainer"), a = app();
+			if (!el) return;
+			if (a && a.pdfViewer && a.pdfViewer.scrollMode === 1) el.scrollLeft += el.clientWidth * frac;
+			else el.scrollTop += el.clientHeight * frac;
 		},
 		gotoPage: function (n) {
 			var a = app();
@@ -195,6 +199,27 @@
 			post({ type: "status", page: a.page || 0, pages: a.pagesCount || 0,
 				scale: Number.isFinite(scale) && scale > 0 ? Math.round(scale * 100) : 0 });
 		}
+		/* A moved cached canvas can remain blank in WebKit even when pdf.js
+		 * considers it rendered. On mode change invalidate only cached page
+		 * canvases, preserving text/annotation/editor layers. pdf.js then
+		 * renders visible pages in its normal priority order at the same zoom. */
+		var modeRefreshFrame = 0;
+		function scheduleModeRefresh() {
+			var doc = a.pdfDocument, viewer = a.pdfViewer;
+			if (!doc || !viewer) return;
+			if (modeRefreshFrame) cancelAnimationFrame(modeRefreshFrame);
+			modeRefreshFrame = requestAnimationFrame(function () {
+				modeRefreshFrame = 0;
+				if (a.pdfDocument !== doc || a.pdfViewer !== viewer) return;
+				for (var page of viewer.getCachedPageViews()) {
+					page.reset({ keepAnnotationLayer: true, keepAnnotationEditorLayer: true,
+						keepXfaLayer: true, keepTextLayer: true });
+				}
+				viewer.update();
+			});
+		}
+		a.eventBus.on("scrollmodechanged", scheduleModeRefresh);
+		a.eventBus.on("spreadmodechanged", scheduleModeRefresh);
 		a.eventBus.on("pagesinit", syncStatus);
 		a.eventBus.on("pagesloaded", syncStatus);
 		a.eventBus.on("documentloaded", syncStatus);

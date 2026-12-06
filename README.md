@@ -53,6 +53,19 @@ Vim Tab also toggles the sidebar. `--config-sidebar-width` controls its fixed
 width. The toolbar stays visible while a toolbar panel is open. It requires the
 updated `res/inject.js`; `make install` installs it.
 
+## Memory and rendering
+
+`pdfjs-src/web/surfpdf_memory.js` sets the minimum rendered-page cache,
+base page-canvas pixel limit and idle cleanup delay. The defaults are four
+cached pages, four megapixels per base canvas and 15 seconds. The page cache
+can grow to fit the visible pages and nearby pages; the detail canvas remains
+on to keep zoomed text readable. These settings do **not** cap total RAM:
+WebKit processes, decoded images, the PDF, thumbnails and detail canvases
+also use memory. Lower limits can make back-scrolling slower; raising the pixel
+limit may improve base rendering quality. Changes require `make pdfjs` and
+`sudo make install`. Compare actual RAM and scrolling with your PDFs, since
+results depend on document content and WebKit.
+
 ## Page navigation
 
 Press Ctrl+G in either keyflavour, or `gp` in Vim mode, to open the native

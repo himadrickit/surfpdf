@@ -75,7 +75,10 @@ import { PDFRenderingQueue } from "./pdf_rendering_queue.js";
 import { RenderingStates } from "./renderable_view.js";
 import { SimpleLinkService } from "./pdf_link_service.js";
 
-const DEFAULT_CACHE_SIZE = 10;
+import { SURFPDF_PAGE_CACHE_SIZE } from "./surfpdf_memory.js";
+
+// Keep pdf.js's visible-page-aware sizing; reduce only the minimum cache.
+const DEFAULT_CACHE_SIZE = Math.max(1, SURFPDF_PAGE_CACHE_SIZE | 0);
 
 const PagesCountLimit = {
   FORCE_SCROLL_MODE_PAGE: 10000,

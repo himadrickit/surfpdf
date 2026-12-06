@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { SURFPDF_MAX_CANVAS_PIXELS } from "./surfpdf_memory.js";
+
 if (typeof PDFJSDev === "undefined" || PDFJSDev.test("GENERIC")) {
   var compatParams = new Map(); // eslint-disable-line no-var
   const { maxTouchPoints, platform, userAgent } = navigator;
@@ -592,7 +594,7 @@ const defaultOptions = new Map([
     "maxCanvasPixels",
     {
       /** @type {number} */
-      value: 2 ** 25,
+      value: Math.max(1, SURFPDF_MAX_CANVAS_PIXELS | 0),
       kind: OptionKind.VIEWER,
     },
   ],

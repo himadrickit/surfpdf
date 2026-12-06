@@ -1,0 +1,116 @@
+.TH SURFPDF 1 surfpdf\-VERSION
+.SH NAME
+surfpdf \- a surf\-style, suckless pdf.js wrapper
+.SH SYNOPSIS
+.B surfpdf
+.RB [ \-k
+.IR vim | firefox ]
+.RI [ file.pdf | url ]
+.SH DESCRIPTION
+.B surfpdf
+is a minimal GTK/WebKit2GTK window around a local pdf.js GENERIC build,
+in the spirit of
+.BR surf (1).
+pdf.js does all PDF parsing, rendering, the text layer, and search;
+surfpdf supplies the window chrome and a keyboard layer, configured
+at compile time in
+.IR config.h ,
+as one independent keymap per
+.I keyflavour
+.RI ( firefoxkeys[] " and " vimkeys[] ).
+.SH OPTIONS
+.TP
+.B \-k vim|firefox
+Select which keyflavour's table is active (see
+.B KEYS
+below). Overrides the
+.I keyflavour
+compiled into
+.IR config.h .
+.TP
+.B \-v
+print version information and exit.
+.SH KEYS
+.TP
+.B Ctrl-n
+Open a new window on the same file.
+.TP
+.B Ctrl-o
+Open a file chooser.
+.TP
+.B Ctrl-q, Ctrl-w
+Close the window.
+.PP
+The following are
+.B vim.keyflavour 's
+table (the default), active only while no text field on the page
+(e.g. pdf.js's own find box) has focus:
+.TP
+.BR j / k
+Scroll down/up.
+.TP
+.BR d / u
+Scroll half a page down/up.
+.TP
+.B gg
+Jump to the first page.
+.TP
+.B G
+Jump to the last page.
+.TP
+.BR h / l
+Previous/next page.
+.TP
+.B /
+Open pdf.js's find bar.
+.TP
+.BR n / N
+Repeat the last search forward/backward.
+.TP
+.B Escape
+Close the find bar.
+.TP
+.BR i / o
+Zoom in/out.
+.TP
+.B =
+Reset zoom.
+.TP
+.BR r / R
+Rotate clockwise/counter-clockwise.
+.TP
+.B Tab
+Toggle the sidebar.
+.TP
+.B p
+Toggle presentation mode.
+.TP
+.B O
+Open a file chooser.
+.TP
+.B y
+Copy the current file's path/URI to the clipboard.
+.TP
+.B q
+Close the window.
+.PP
+.B firefox.keyflavour 's
+table adds just a few conveniences pdf.js doesn't bind itself:
+.BR o " (open), " y " (copy path), " q " (quit)."
+.PP
+Whatever the active keyflavour's table doesn't claim (arrow keys,
+Home/End, Page Up/Down, Ctrl-F, Ctrl-+/-/0, Ctrl-P, ...) falls
+through to pdf.js's own, Firefox-like bindings \- true for either
+keyflavour, not just
+.BR firefox .
+.SH FILES
+.I config.h
+(compiled in; see
+.I config.def.h
+for the defaults, including
+.I pdfjsdir
+and
+.IR injectjs ,
+the paths to the installed pdf.js build and JS bridge).
+.SH SEE ALSO
+.BR surf (1)

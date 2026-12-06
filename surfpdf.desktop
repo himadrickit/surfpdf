@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=surfpdf
+Comment=View PDF documents
+Exec=surfpdf %u
+Icon=application-pdf
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/pdf;
+StartupNotify=true

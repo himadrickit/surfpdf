@@ -395,7 +395,8 @@ See https://github.com/adobe-type-tools/cmap-resources
                     <span data-l10n-id="pdfjs-next-button-label"></span>
                   </button>
                 </div>
-                <div class="toolbarHorizontalGroup">
+                <!-- Kept hidden for pdf.js toolbar references; navigation is via :goto. -->
+                <div class="toolbarHorizontalGroup hidden">
                   <span class="loadingInput start toolbarHorizontalGroup">
                     <input
                       type="number"
@@ -411,7 +412,8 @@ See https://github.com/adobe-type-tools/cmap-resources
                   <span id="numPages" class="toolbarLabel"></span>
                 </div>
               </div>
-              <div id="toolbarViewerMiddle" class="toolbarHorizontalGroup">
+              <!-- Keep zoom DOM for pdf.js; keyboard zoom remains available. -->
+              <div id="toolbarViewerMiddle" class="toolbarHorizontalGroup hidden">
                 <div class="toolbarHorizontalGroup">
                   <button id="zoomOutButton" class="toolbarButton" type="button" tabindex="0" data-l10n-id="pdfjs-zoom-out-button">
                     <span data-l10n-id="pdfjs-zoom-out-button-label"></span>

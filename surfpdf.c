@@ -58,7 +58,7 @@ typedef struct {
 } MKey;
 
 struct Client {
-	GtkWidget *win, *vbox, *indicator;
+	GtkWidget *win, *vbox, *indicator, *gotoentry;
 	WebKitWebView *view;
 	char *title;
 	char *target;      /* the pdf path/URI currently open, for reload/new-window/clipboard */
@@ -78,6 +78,8 @@ static void destroywin(GtkWidget *w, Client *c);
 static void die(const char *fmt, ...);
 static void eval(Client *c, const char *fmt, ...);
 static void findagain(Client *c, const Arg *arg);
+static void gotobar(Client *c);
+static void gotoactivate(GtkEntry *entry, Client *c);
 static void firstpage(Client *c, const Arg *arg);
 static char *geturi(const char *target);
 static gboolean keypress(GtkWidget *w, GdkEventKey *ev, Client *c);
@@ -161,6 +163,37 @@ scrollby(Client *c, const Arg *arg) {
 void
 scrollpage(Client *c, const Arg *arg) {
 	eval(c, "window.__surfpdf.scrollPageFraction(%f)", (double)arg->f);
+}
+
+/* The command bar is native so it is available independently of pdf.js UI. */
+void
+gotobar(Client *c) {
+    c->gpending = FALSE;
+    gtk_entry_set_text(GTK_ENTRY(c->gotoentry), ":goto ");
+    gtk_widget_show(c->gotoentry);
+    gtk_widget_grab_focus(c->gotoentry);
+    gtk_editable_set_position(GTK_EDITABLE(c->gotoentry), -1);
+}
+
+void
+gotoactivate(GtkEntry *entry, Client *c) {
+    const char *text = gtk_entry_get_text(entry), *digits;
+    char *end;
+    guint64 page;
+    if (!g_str_has_prefix(text, ":goto ")) goto invalid;
+    digits = text + 6;
+    while (g_ascii_isspace(*digits)) digits++;
+    if (!g_ascii_isdigit(*digits)) goto invalid;
+    page = g_ascii_strtoull(digits, &end, 10);
+    while (g_ascii_isspace(*end)) end++;
+    if (*end || page < 1 || c->pages < 1 || page > (guint64)c->pages) goto invalid;
+    eval(c, "window.__surfpdf.gotoPage(%u)", (unsigned int)page);
+    gtk_widget_hide(c->gotoentry);
+    gtk_widget_grab_focus(GTK_WIDGET(c->view));
+    return;
+invalid:
+    gtk_widget_error_bell(GTK_WIDGET(entry));
+    gtk_widget_set_tooltip_text(GTK_WIDGET(entry), "Enter :goto followed by a valid page number");
 }
 
 void
@@ -388,10 +421,15 @@ matchflavourkey(Client *c, GdkEventKey *ev, const Key *tbl, guint n) {
 
 	if (c->gpending) {
 		c->gpending = FALSE;
-		if (ev->keyval == GDK_KEY_g
-				&& (g_get_monotonic_time() - c->gpendingsince) < chordtimeout * 1000) {
-			firstpage(c, NULL);
-			return TRUE;
+		if ((g_get_monotonic_time() - c->gpendingsince) < (gint64)chordtimeout * 1000) {
+			if (ev->keyval == GDK_KEY_g) {
+				firstpage(c, NULL);
+				return TRUE;
+			}
+			if (keyflavour == FLAVOUR_VIM && ev->keyval == GDK_KEY_p) {
+				gotobar(c);
+				return TRUE;
+			}
 		}
 		/* chord broken: fall through and handle this key normally */
 	}
@@ -417,6 +455,20 @@ keypress(GtkWidget *w, GdkEventKey *ev, Client *c) {
 
 	mods = CLEANMASK(ev->state);
 
+	/* Do not let viewer shortcuts steal text from the command entry. */
+	if (gtk_widget_has_focus(c->gotoentry)) {
+		if (ev->keyval == GDK_KEY_Escape) {
+			gtk_widget_hide(c->gotoentry);
+			gtk_widget_grab_focus(GTK_WIDGET(c->view));
+			return TRUE;
+		}
+		return FALSE;
+	}
+	if (mods == GDK_CONTROL_MASK && ev->keyval == GDK_KEY_g) {
+		gotobar(c);
+		return TRUE;
+	}
+
 	/* MKey table: always active regardless of keyflavour, exactly surf-style */
 	for (i = 0; i < LENGTH(keys); i++) {
 		if (ev->keyval == keys[i].keyval && mods == keys[i].mod) {
@@ -425,7 +477,8 @@ keypress(GtkWidget *w, GdkEventKey *ev, Client *c) {
 		}
 	}
 
-	if (c->inputfocused || mods != 0)
+	/* Shift is part of keyval (for example G and R), not a shortcut modifier. */
+	if (c->inputfocused || (mods & ~GDK_SHIFT_MASK) != 0)
 		return FALSE;
 
 	switch (keyflavour) {
@@ -560,6 +613,12 @@ createclient(const char *target) {
 	c->vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
 	gtk_container_add(GTK_CONTAINER(c->vbox), GTK_WIDGET(c->view));
 	gtk_box_set_child_packing(GTK_BOX(c->vbox), GTK_WIDGET(c->view), TRUE, TRUE, 0, GTK_PACK_START);
+
+	c->gotoentry = gtk_entry_new();
+	gtk_widget_set_no_show_all(c->gotoentry, TRUE);
+	gtk_entry_set_placeholder_text(GTK_ENTRY(c->gotoentry), ":goto page-number");
+	g_signal_connect(c->gotoentry, "activate", G_CALLBACK(gotoactivate), c);
+	gtk_box_pack_start(GTK_BOX(c->vbox), c->gotoentry, FALSE, FALSE, 0);
 
 	c->indicator = gtk_label_new(" ");
 	gtk_widget_set_halign(c->indicator, GTK_ALIGN_END);

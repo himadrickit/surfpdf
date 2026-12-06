@@ -1474,6 +1474,10 @@ const PDFViewerApplication = {
     const loadingTask = getDocument({
       ...apiParams,
       ...args,
+      // Prefer the portable image path in WebKitGTK. Some WebKit versions
+      // expose worker image/canvas APIs that fail for embedded PDF images.
+      isOffscreenCanvasSupported: false,
+      isImageDecoderSupported: false,
     });
     this.pdfLoadingTask = loadingTask;
 

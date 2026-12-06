@@ -127,7 +127,6 @@ static const char *const viewer_css[] = {
     "  --multiple-dragging-text-color: var(--gb-bg0) !important;\n",
     "  height: auto !important; max-height: calc(100vh - 96px) !important; overflow: hidden !important;\n",
     "}\n",
-    "#pageNumber, #numPages { display: none !important; }\n",
     "#viewsManagerContent { scrollbar-width: thin !important; scrollbar-color: var(--gb-bg3) transparent !important; }\n",
     "#thumbnailsView .thumbnail > .thumbnailImageContainer, #thumbnailsView .thumbnail > .thumbnailImageContainer > img { border-radius: 6px !important; }\n",
     "#thumbnailsView .thumbnail > input[type=\"checkbox\"] { accent-color: var(--gb-green) !important; }\n",

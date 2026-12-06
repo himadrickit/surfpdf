@@ -8,7 +8,7 @@ typedef enum { CSS_THEME_LIGHT, CSS_THEME_DARK } CssTheme;
 /* Dark mode colours */
 #define CSS_DARK_ROOT \
 ":root { color-scheme: dark !important;" \
-" --gb-bg: #282828; --gb-bg0: #282828; --gb-bg0s: #32302f;" \
+" --gb-bg: #282828; --gb-bg0: #1d2021; --gb-bg0s: #32302f;" \
 " --gb-bg1: #3c3836; --gb-bg2: #504945; --gb-bg3: #665c54;" \
 " --gb-fg: #ebdbb2; --gb-fg2: #d5c4a1; --gb-muted: #a89984;" \
 " --gb-yellow: #fabd2f; --gb-green: #b8bb26; --gb-blue: #83a598; --gb-red: #fb4934;" \

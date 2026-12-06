@@ -18,7 +18,9 @@ surfpdf -k firefox some.pdf  # firefox.keyflavour's table
 
 Set `theme` to `"light"` or `"dark"` in `config.h` (copied from
 `config.def.h`) and rebuild after changing it. Both modes include built-in
-Gruvbox stylesheets in `css.c`. Edit `css.c` and rebuild to change those styles. GTK dark mode depends on
+Gruvbox stylesheets implemented in `css.c`. Edit the `CSS_DARK_ROOT`, `CSS_LIGHT_ROOT` and `CSS_LAYOUT_ROOT`
+CSS values in `css.h`, then rebuild.
+You can still edit `css.c` directly for more advanced rules. GTK dark mode depends on
 your GTK theme. Neither theme recolors the PDF pages.
 
 Optionally, surfpdf also loads `./user.css` from the working directory as a
@@ -36,6 +38,20 @@ necessary to override the viewer's own styles, for example:
 Relative URLs inside injected CSS resolve against the viewer document, not
 against `user.css`. The selected theme uses pdf.js's `color-scheme` support
 and requires a WebKit version that supports its modern CSS `light-dark()`.
+
+## Page navigation
+
+Press Ctrl+G in either keyflavour, or `gp` in Vim mode, to open the native
+`:goto ` bar. Enter a page number and press Enter; Escape cancels. Vim's `gg`
+and `G` still jump to the first and last pages. The pdf.js page-number and zoom
+toolbar controls are hidden, but remain in the DOM because pdf.js uses them;
+zoom shortcuts continue to work. Rebuild pdf.js with `make pdfjs` after updating
+the viewer source, and run `make` and `make install` for the native changes.
+
+For WebKitGTK image compatibility, the viewer requests pdf.js's non-offscreen
+canvas and non-ImageDecoder paths. This is a fallback, not a guarantee for every
+PDF. If an image is still missing, try another PDF viewer and provide the PDF
+and any WebKit console errors for diagnosis.
 
 ## Architecture
 
@@ -179,4 +195,3 @@ API, and isn't supported here without further porting.
 - Progress/download handling, cookies, history, and surf's other
   general-browsing features are deliberately not ported — this
   only ever loads one `viewer.html` per window.
-# surfpdf

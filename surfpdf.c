@@ -58,7 +58,7 @@ typedef struct {
 } MKey;
 
 struct Client {
-	GtkWidget *win, *vbox, *indicator, *gotoentry;
+	GtkWidget *win, *vbox, *indicator, *gotoentry, *statusbar, *filename;
 	WebKitWebView *view;
 	char *title;
 	char *target;      /* the pdf path/URI currently open, for reload/new-window/clipboard */
@@ -332,7 +332,8 @@ geturi(const char *target) {
 
 void
 loadfile(Client *c, const char *target) {
-	char *touri, *escaped, *viewer;
+	char *touri, *escaped, *viewer, *basename, *displayname;
+	GFile *file;
 
 	touri = geturi(target);
 	escaped = g_uri_escape_string(touri, NULL, FALSE);
@@ -340,6 +341,16 @@ loadfile(Client *c, const char *target) {
 
 	g_free(c->target);
 	c->target = touri; /* keep the resolved URI, not the raw arg, for reload/new-window */
+	file = g_file_new_for_uri(touri);
+	basename = g_file_get_basename(file);
+	displayname = basename ? g_filename_display_name(basename) : g_strdup(target);
+	gtk_label_set_text(GTK_LABEL(c->filename), displayname);
+	gtk_widget_set_tooltip_text(c->filename, displayname);
+	g_free(displayname);
+	g_free(basename);
+	g_object_unref(file);
+	c->page = c->pages = c->scale = 0;
+	updateindicator(c);
 	webkit_web_view_load_uri(c->view, viewer);
 
 	g_free(escaped);
@@ -399,11 +410,11 @@ updateindicator(Client *c) {
 	char *text;
 
 	if (c->pages > 0 && c->scale > 0)
-		text = g_strdup_printf(" %d/%d  %d%% ", c->page, c->pages, c->scale);
+		text = g_strdup_printf(" [%d/%d]  %d%% ", c->page, c->pages, c->scale);
 	else if (c->pages > 0)
-		text = g_strdup_printf(" %d/%d  —%% ", c->page, c->pages);
+		text = g_strdup_printf(" [%d/%d]  —%% ", c->page, c->pages);
 	else
-		text = g_strdup(" —/—  —% ");
+		text = g_strdup(" [—/—]  —% ");
 	gtk_label_set_text(GTK_LABEL(c->indicator), text);
 	g_free(text);
 }
@@ -622,10 +633,17 @@ createclient(const char *target) {
 	g_signal_connect(c->gotoentry, "activate", G_CALLBACK(gotoactivate), c);
 	gtk_box_pack_start(GTK_BOX(c->vbox), c->gotoentry, FALSE, FALSE, 0);
 
+	/* Filename at the left, page/zoom at the right. Long names ellipsize. */
+	c->statusbar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+	c->filename = gtk_label_new("");
+	gtk_label_set_xalign(GTK_LABEL(c->filename), 0.0f);
+	gtk_label_set_ellipsize(GTK_LABEL(c->filename), PANGO_ELLIPSIZE_END);
+	gtk_widget_set_margin_start(c->filename, 6);
+	gtk_box_pack_start(GTK_BOX(c->statusbar), c->filename, TRUE, TRUE, 0);
 	c->indicator = gtk_label_new(" ");
-	gtk_widget_set_halign(c->indicator, GTK_ALIGN_END);
-	gtk_container_add(GTK_CONTAINER(c->vbox), c->indicator);
-	gtk_box_set_child_packing(GTK_BOX(c->vbox), c->indicator, FALSE, FALSE, 0, GTK_PACK_START);
+	gtk_label_set_xalign(GTK_LABEL(c->indicator), 1.0f);
+	gtk_box_pack_end(GTK_BOX(c->statusbar), c->indicator, FALSE, FALSE, 0);
+	gtk_box_pack_start(GTK_BOX(c->vbox), c->statusbar, FALSE, FALSE, 0);
 
 	gtk_container_add(GTK_CONTAINER(c->win), c->vbox);
 	gtk_window_set_geometry_hints(GTK_WINDOW(c->win), NULL, &hints, GDK_HINT_MIN_SIZE);

@@ -10,7 +10,7 @@ typedef enum { CSS_THEME_LIGHT, CSS_THEME_DARK } CssTheme;
 /* Dark mode colours */
 #define CSS_DARK_ROOT \
 ":root { color-scheme: dark !important;" \
-" --surfpdf-surface: #282828; --surfpdf-canvas: #282828; --surfpdf-surface-raised: #32302f;" \
+" --surfpdf-surface: #282828; --surfpdf-canvas: #1d2021; --surfpdf-surface-raised: #32302f;" \
 " --surfpdf-border: #3c3836; --surfpdf-border-strong: #504945; --surfpdf-scrollbar: #665c54;" \
 " --surfpdf-text: #ebdbb2; --surfpdf-text-secondary: #d5c4a1; --surfpdf-text-muted: #a89984;" \
 " --surfpdf-hover: #fabd2f; --surfpdf-accent: #b8bb26; --surfpdf-focus: #83a598; --surfpdf-warning: #fb4934;" \
@@ -40,6 +40,11 @@ typedef enum { CSS_THEME_LIGHT, CSS_THEME_DARK } CssTheme;
 #define CSS_TOOLBAR_EDGE "bottom"
 #define CSS_TOOLBAR_AUTOHIDE 1
 #define CSS_TOOLBAR_REVEAL_PX 90
+/* Sidebar slides in from the right when the pointer is near the edge.
+ * Set AUTOHIDE to 0 to disable edge activation; Vim Tab can still toggle it. */
+#define CSS_SIDEBAR_AUTOHIDE 1
+#define CSS_SIDEBAR_REVEAL_PX 24
+
 #define CSS_STRINGIFY_INNER(x) #x
 #define CSS_STRINGIFY(x) CSS_STRINGIFY_INNER(x)
 
@@ -56,6 +61,9 @@ typedef enum { CSS_THEME_LIGHT, CSS_THEME_DARK } CssTheme;
 " --config-control-radius: 8px;" \
 " --config-panel-radius: 12px;" \
 " --config-sidebar-width: 300px;" \
+" --config-sidebar-autohide: " CSS_STRINGIFY(CSS_SIDEBAR_AUTOHIDE) ";" \
+" --config-sidebar-reveal: " CSS_STRINGIFY(CSS_SIDEBAR_REVEAL_PX) "px;" \
+" --config-sidebar-edge-offset: 12px;" \
 " --config-document-bottom-padding: 104px; }\n"
 
 /* Caller frees the returned CSS with g_free(). */

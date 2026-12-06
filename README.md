@@ -47,7 +47,10 @@ In `css.h`, set `CSS_TOOLBAR_EDGE` to `"bottom"` or `"top"`,
 `CSS_TOOLBAR_AUTOHIDE` to `1` or `0`, and `CSS_TOOLBAR_REVEAL_PX` to the
 cursor activation distance. `CSS_LAYOUT_ROOT` contains toolbar dimensions,
 edge offset and `--config-sidebar-width`. Rebuild and reinstall after edits.
-The toolbar stays visible while a toolbar panel is open. It requires the
+The sidebar opens when the cursor reaches the right edge and closes after
+leaving it. `CSS_SIDEBAR_AUTOHIDE` and `CSS_SIDEBAR_REVEAL_PX` configure this;
+Vim Tab also toggles the sidebar. `--config-sidebar-width` controls its fixed
+width. The toolbar stays visible while a toolbar panel is open. It requires the
 updated `res/inject.js`; `make install` installs it.
 
 ## Page navigation

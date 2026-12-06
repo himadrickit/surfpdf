@@ -41,6 +41,10 @@
 		var root = document.documentElement;
 		var toolbar = document.getElementById("toolbarContainer");
 		if (!root || !toolbar) return;
+        /* Reparent so sliding the toolbar cannot move or hide the sidebar. */
+        var sidebar = document.getElementById("viewsManager");
+        var outer = document.getElementById("outerContainer");
+        if (sidebar && outer && sidebar.parentElement !== outer) outer.appendChild(sidebar);
 		var settings = getComputedStyle(root);
 		var edge = settings.getPropertyValue("--config-toolbar-edge").trim() === "top" ? "top" : "bottom";
 		var enabled = settings.getPropertyValue("--config-toolbar-autohide").trim() !== "0";
@@ -100,7 +104,11 @@
 		zoomReset: function () { var a = app(); if (a) a.zoomReset(); },
 		rotateCW: function () { var a = app(); if (a) a.rotatePages(90); },
 		rotateCCW: function () { var a = app(); if (a) a.rotatePages(-90); },
-		toggleSidebar: function () { var a = app(); if (a && a.pdfSidebar) a.pdfSidebar.toggle(); },
+		toggleSidebar: function () {
+			var a = app(), manager = a && (a.viewsManager || a.pdfSidebar);
+			if (!manager) return;
+			if (manager.isOpen) manager.close(); else manager.open();
+		},
 		presentationMode: function () { var a = app(); if (a) a.requestPresentationMode(); },
 		openFind: function () { var a = app(); if (a && a.findBar) a.findBar.open(); },
 		closeFind: function () { var a = app(); if (a && a.findBar) a.findBar.close(); },
@@ -125,6 +133,54 @@
 			return tag === "INPUT" || tag === "TEXTAREA" || el.isContentEditable;
 		},
 	};
+
+	/* Right-edge sidebar: use pdf.js's own open/close methods so thumbnails,
+	 * outline and events continue to work. Hover can be disabled in css.h. */
+	ready(function () {
+		var a = app(), manager = a && (a.viewsManager || a.pdfSidebar);
+		var sidebar = document.getElementById("viewsManager"), root = document.documentElement;
+		if (!manager || !sidebar || !root) return;
+		var style = getComputedStyle(root);
+		if (style.getPropertyValue("--config-sidebar-autohide").trim() === "0") return;
+		var distance = parseFloat(style.getPropertyValue("--config-sidebar-reveal"));
+		if (!Number.isFinite(distance) || distance < 0) distance = 24;
+		var timer = null, closeTimer = null, pointerInZone = false;
+		function cancelClose() {
+			clearTimeout(timer); clearTimeout(closeTimer);
+			timer = closeTimer = null;
+			root.setAttribute("data-surfpdf-sidebar", "open");
+		}
+		function open() {
+			if (manager.isOpen) { cancelClose(); return; }
+			clearTimeout(timer); clearTimeout(closeTimer);
+			timer = closeTimer = null;
+			root.setAttribute("data-surfpdf-sidebar", "closing");
+			manager.open();
+			requestAnimationFrame(function () { requestAnimationFrame(function () {
+				if (manager.isOpen && pointerInZone) root.setAttribute("data-surfpdf-sidebar", "open");
+			}); });
+		}
+		function scheduleClose() {
+			if (!manager.isOpen || timer || closeTimer || pointerInZone) return;
+			var active = document.activeElement;
+			if (active && sidebar.contains(active) && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return;
+			timer = setTimeout(function () {
+				timer = null;
+				root.setAttribute("data-surfpdf-sidebar", "closing");
+				closeTimer = setTimeout(function () {
+					closeTimer = null;
+					if (manager.isOpen) manager.close();
+					root.removeAttribute("data-surfpdf-sidebar");
+				}, 230);
+			}, 350);
+		}
+		document.addEventListener("pointermove", function (event) {
+			pointerInZone = event.clientX >= window.innerWidth - distance || sidebar.contains(event.target);
+			if (pointerInZone) open(); else scheduleClose();
+		}, { passive: true });
+		document.addEventListener("pointerleave", function () { pointerInZone = false; scheduleClose(); });
+		sidebar.addEventListener("focusout", function () { setTimeout(scheduleClose, 0); }, true);
+	});
 
 	/* ---- state forwarded to native (numbers/bools only: the
 	 * native parser is a plain key=value;key=value splitter with

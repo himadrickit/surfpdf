@@ -961,9 +961,18 @@ class AnnotationEditor {
     const signal = this._uiManager.combinedSignal(ac);
 
     this.parent.togglePointerEvents(false);
+    // Some WebKitGTK versions can lose pointerup during a drag. If the
+    // primary button is no longer down, finish the resize on the next move.
+    const resizeMove = this.#resizerPointermove.bind(this, name);
     window.addEventListener(
       "pointermove",
-      this.#resizerPointermove.bind(this, name),
+      moveEvent => {
+        if (moveEvent.pointerType === "mouse" && (moveEvent.buttons & 1) === 0) {
+          pointerUpCallback();
+          return;
+        }
+        resizeMove(moveEvent);
+      },
       { passive: true, capture: true, signal }
     );
     window.addEventListener(
@@ -983,7 +992,14 @@ class AnnotationEditor {
     this.div.style.cursor = this.parent.div.style.cursor =
       window.getComputedStyle(event.target).cursor;
 
-    const pointerUpCallback = () => {
+    let resizeFinished = false;
+    const pointerUpCallback = event => {
+      // Ignore releases of other mouse buttons; cancellation/blur still end it.
+      if (event && (event.type === "pointerup" || event.type === "mouseup") && event.button !== 0) {
+        return;
+      }
+      if (resizeFinished) return;
+      resizeFinished = true;
       ac.abort();
       this.parent.togglePointerEvents(true);
       this.#altText?.toggle(true);
@@ -994,6 +1010,8 @@ class AnnotationEditor {
       this.#addResizeToUndoStack();
     };
     window.addEventListener("pointerup", pointerUpCallback, { signal });
+    window.addEventListener("pointercancel", pointerUpCallback, { signal });
+    window.addEventListener("mouseup", pointerUpCallback, { signal });
     // If the user switches to another window (with alt+tab), then we end the
     // resize session.
     window.addEventListener("blur", pointerUpCallback, { signal });

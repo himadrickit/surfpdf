@@ -626,7 +626,11 @@ class StampEditor extends AnnotationEditor {
         newHeight = Math.ceil(newHeight / 2);
       }
 
-      const offscreen = new OffscreenCanvas(newWidth, newHeight);
+      // Use a regular canvas on the main thread. WebKitGTK may expose
+      // OffscreenCanvas but fail to create or transfer its bitmap reliably.
+      const offscreen = document.createElement("canvas");
+      offscreen.width = newWidth;
+      offscreen.height = newHeight;
       const ctx = offscreen.getContext("2d");
       ctx.drawImage(
         bitmap,
@@ -639,7 +643,7 @@ class StampEditor extends AnnotationEditor {
         newWidth,
         newHeight
       );
-      bitmap = offscreen.transferToImageBitmap();
+      bitmap = offscreen;
     }
 
     return bitmap;

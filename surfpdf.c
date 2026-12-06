@@ -108,7 +108,7 @@ static Client *clients = NULL;
 static char *progname;
 
 #include "config.h"
-#include "css.c"
+#include "css.h"
 
 void
 die(const char *fmt, ...) {
@@ -470,8 +470,7 @@ userstyles(WebKitUserContentManager *m) {
 
     /* Load the selected built-in theme; optional user.css follows it. */
     {
-        const char *const *style = !strcmp(theme, "dark") ? builtin_dark_css : builtin_light_css;
-        gchar *builtin = g_strjoinv("", (gchar **)style);
+        gchar *builtin = surfpdf_build_css(!strcmp(theme, "dark") ? CSS_THEME_DARK : CSS_THEME_LIGHT);
         sheet = webkit_user_style_sheet_new(builtin, WEBKIT_USER_CONTENT_INJECT_TOP_FRAME,
                                             WEBKIT_USER_STYLE_LEVEL_USER, NULL, NULL);
         webkit_user_content_manager_add_style_sheet(m, sheet);

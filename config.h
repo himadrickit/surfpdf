@@ -13,7 +13,7 @@ static char *pdfjsdir   = "/usr/local/share/surfpdf/pdfjs";
 static char *injectjs   = "/usr/local/share/surfpdf/inject.js";
 
 /* Viewer and GTK appearance: "light" or "dark". Rebuild after changes. */
-static const char *theme = "light";
+static const char *theme = "dark";
 
 /* window title: "<title> - surfpdf" vs bare title */
 static char *titlesuffix = " - surfpdf";

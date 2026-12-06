@@ -3,7 +3,7 @@
 
 include config.mk
 
-SRC = surfpdf.c
+SRC = surfpdf.c css.c
 OBJ = ${SRC:.c=.o}
 
 all: options surfpdf
@@ -20,7 +20,8 @@ config.h:
 .c.o:
 	${CC} -c ${CFLAGS} $<
 
-${OBJ}: config.h config.mk css.c
+${OBJ}: config.mk css.h
+surfpdf.o: config.h
 
 surfpdf: ${OBJ}
 	${CC} -o $@ ${OBJ} ${LDFLAGS}

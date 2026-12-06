@@ -5,25 +5,31 @@
 
 typedef enum { CSS_THEME_LIGHT, CSS_THEME_DARK } CssTheme;
 
+/* Original default colours. Change the named values below and rebuild.
+ * Legacy --gb-* variables in user.css also remain supported. */
 /* Dark mode colours */
 #define CSS_DARK_ROOT \
 ":root { color-scheme: dark !important;" \
-" --gb-bg: #282828; --gb-bg0: #1d2021; --gb-bg0s: #32302f;" \
-" --gb-bg1: #3c3836; --gb-bg2: #504945; --gb-bg3: #665c54;" \
-" --gb-fg: #ebdbb2; --gb-fg2: #d5c4a1; --gb-muted: #a89984;" \
-" --gb-yellow: #fabd2f; --gb-green: #b8bb26; --gb-blue: #83a598; --gb-red: #fb4934;" \
-" --gb-accent-hover: #c9cc3f;" \
+" --surfpdf-surface: #282828; --surfpdf-canvas: #282828; --surfpdf-surface-raised: #32302f;" \
+" --surfpdf-border: #3c3836; --surfpdf-border-strong: #504945; --surfpdf-scrollbar: #665c54;" \
+" --surfpdf-text: #ebdbb2; --surfpdf-text-secondary: #d5c4a1; --surfpdf-text-muted: #a89984;" \
+" --surfpdf-hover: #fabd2f; --surfpdf-accent: #b8bb26; --surfpdf-focus: #83a598; --surfpdf-warning: #fb4934;" \
+" --surfpdf-accent-hover: #c9cc3f;" \
+" --surfpdf-selection: rgb(69 133 136 / 0.65); --surfpdf-search-highlight: rgb(250 189 47 / 0.32);" \
+" --surfpdf-search-selected: rgb(142 192 124 / 0.45);" \
 " --shadow-strong: rgb(0 0 0 / 0.6); --shadow-medium: rgb(0 0 0 / 0.55);" \
 " --shadow-soft: rgb(0 0 0 / 0.45); --toolbar-inner-glow: rgb(255 255 255 / 0.04); }\n"
 
 /* Light mode colours */
 #define CSS_LIGHT_ROOT \
 ":root { color-scheme: light !important;" \
-" --gb-bg: #fbf1c7; --gb-bg0: #f9f5d7; --gb-bg0s: #f2e5bc;" \
-" --gb-bg1: #ebdbb2; --gb-bg2: #d5c4a1; --gb-bg3: #bdae93;" \
-" --gb-fg: #3c3836; --gb-fg2: #504945; --gb-muted: #7c6f64;" \
-" --gb-yellow: #b57614; --gb-green: #79740e; --gb-blue: #076678; --gb-red: #9d0006;" \
-" --gb-accent-hover: #98971a;" \
+" --surfpdf-surface: #fbf1c7; --surfpdf-canvas: #f9f5d7; --surfpdf-surface-raised: #f2e5bc;" \
+" --surfpdf-border: #ebdbb2; --surfpdf-border-strong: #d5c4a1; --surfpdf-scrollbar: #bdae93;" \
+" --surfpdf-text: #3c3836; --surfpdf-text-secondary: #504945; --surfpdf-text-muted: #7c6f64;" \
+" --surfpdf-hover: #b57614; --surfpdf-accent: #79740e; --surfpdf-focus: #076678; --surfpdf-warning: #9d0006;" \
+" --surfpdf-accent-hover: #98971a;" \
+" --surfpdf-selection: rgb(69 133 136 / 0.65); --surfpdf-search-highlight: rgb(250 189 47 / 0.32);" \
+" --surfpdf-search-selected: rgb(142 192 124 / 0.45);" \
 " --shadow-strong: rgb(60 56 54 / 0.22); --shadow-medium: rgb(60 56 54 / 0.20);" \
 " --shadow-soft: rgb(60 56 54 / 0.18); --toolbar-inner-glow: rgb(255 255 255 / 0.35); }\n"
 
@@ -31,7 +37,7 @@ typedef enum { CSS_THEME_LIGHT, CSS_THEME_DARK } CssTheme;
  * CSS_TOOLBAR_EDGE: "bottom" or "top".
  * CSS_TOOLBAR_AUTOHIDE: 1 to slide away, 0 to keep it visible.
  * CSS_TOOLBAR_REVEAL_PX: cursor distance from that edge which reveals it. */
-#define CSS_TOOLBAR_EDGE "top"
+#define CSS_TOOLBAR_EDGE "bottom"
 #define CSS_TOOLBAR_AUTOHIDE 1
 #define CSS_TOOLBAR_REVEAL_PX 90
 #define CSS_STRINGIFY_INNER(x) #x

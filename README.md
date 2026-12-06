@@ -18,7 +18,9 @@ surfpdf -k firefox some.pdf  # firefox.keyflavour's table
 
 Set `theme` to `"light"` or `"dark"` in `config.h` (copied from
 `config.def.h`) and rebuild after changing it. Both modes include built-in
-Gruvbox stylesheets implemented in `css.c`. Edit the `CSS_DARK_ROOT`, `CSS_LIGHT_ROOT` and `CSS_LAYOUT_ROOT`
+built-in stylesheets implemented in `css.c`. The original Gruvbox-style
+colours are the defaults; the named variables can be edited for any palette.
+Legacy `--gb-*` variables in user.css are supported. Edit the `CSS_DARK_ROOT`, `CSS_LIGHT_ROOT` and `CSS_LAYOUT_ROOT`
 CSS values in `css.h`, then rebuild.
 You can still edit `css.c` directly for more advanced rules. GTK dark mode depends on
 your GTK theme. Neither theme recolors the PDF pages.

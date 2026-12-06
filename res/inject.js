@@ -35,6 +35,46 @@
 		}
 	}
 
+	/* Reveal the floating toolbar near the configured top/bottom edge.
+	 * With JS disabled or before initialization the CSS leaves it visible. */
+	function setupToolbar() {
+		var root = document.documentElement;
+		var toolbar = document.getElementById("toolbarContainer");
+		if (!root || !toolbar) return;
+		var settings = getComputedStyle(root);
+		var edge = settings.getPropertyValue("--config-toolbar-edge").trim() === "top" ? "top" : "bottom";
+		var enabled = settings.getPropertyValue("--config-toolbar-autohide").trim() !== "0";
+		var distance = parseFloat(settings.getPropertyValue("--config-toolbar-reveal"));
+		if (!Number.isFinite(distance) || distance < 0) distance = 90;
+		var nearEdge = false, overToolbar = false;
+		root.setAttribute("data-surfpdf-edge", edge);
+
+		function hasOpenPanel() {
+			var panels = toolbar.querySelectorAll(".doorHanger, .doorHangerRight, .editorParamsToolbar, #viewsManager");
+			for (var i = 0; i < panels.length; i++) {
+				if (panels[i].getClientRects().length && getComputedStyle(panels[i]).visibility !== "hidden") return true;
+			}
+			return false;
+		}
+		function update() {
+			var active = document.activeElement;
+			var editing = active && toolbar.contains(active) && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
+			root.setAttribute("data-surfpdf-toolbar", !enabled || nearEdge || overToolbar || editing || hasOpenPanel() ? "visible" : "hidden");
+		}
+		document.addEventListener("pointermove", function (event) {
+			nearEdge = edge === "top" ? event.clientY <= distance : event.clientY >= window.innerHeight - distance;
+			overToolbar = toolbar.contains(event.target);
+			update();
+		}, { passive: true });
+		document.addEventListener("focusin", update, true);
+		document.addEventListener("focusout", function () { setTimeout(update, 0); }, true);
+		window.addEventListener("resize", update);
+		new MutationObserver(update).observe(toolbar, { subtree: true, attributes: true, attributeFilter: ["class", "hidden", "style"] });
+		update();
+	}
+	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setupToolbar, { once: true });
+	else setupToolbar();
+
 	/* ---- commands called from native (surfpdf.c) ---- */
 	window.__surfpdf = {
 		scrollBy: function (dy) {
@@ -93,13 +133,22 @@
 	 * via WebKitWebView's own "notify::title" instead). */
 	ready(function () {
 		var a = app();
-		post({ type: "page", page: a.page, pages: a.pagesCount });
+		function syncStatus() {
+			var viewer = a.pdfViewer;
+			var scale = viewer && viewer.currentScale;
+			post({ type: "status", page: a.page || 0, pages: a.pagesCount || 0,
+				scale: Number.isFinite(scale) && scale > 0 ? Math.round(scale * 100) : 0 });
+		}
+		a.eventBus.on("pagesinit", syncStatus);
+		a.eventBus.on("pagesloaded", syncStatus);
+		a.eventBus.on("documentloaded", syncStatus);
 		a.eventBus.on("pagechanging", function (evt) {
 			post({ type: "page", page: evt.pageNumber, pages: a.pagesCount });
 		});
 		a.eventBus.on("scalechanging", function (evt) {
 			post({ type: "scale", scale: Math.round(evt.scale * 100) });
 		});
+		syncStatus();
 	});
 
 	document.addEventListener("focusin", function (e) {

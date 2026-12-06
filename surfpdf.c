@@ -398,10 +398,12 @@ void
 updateindicator(Client *c) {
 	char *text;
 
-	if (c->pages > 0)
-		text = g_strdup_printf(" %d/%d  %d%% ", c->page, c->pages, c->scale ? c->scale : 100);
+	if (c->pages > 0 && c->scale > 0)
+		text = g_strdup_printf(" %d/%d  %d%% ", c->page, c->pages, c->scale);
+	else if (c->pages > 0)
+		text = g_strdup_printf(" %d/%d  —%% ", c->page, c->pages);
 	else
-		text = g_strdup(" ");
+		text = g_strdup(" —/—  —% ");
 	gtk_label_set_text(GTK_LABEL(c->indicator), text);
 	g_free(text);
 }
@@ -628,6 +630,7 @@ createclient(const char *target) {
 	gtk_container_add(GTK_CONTAINER(c->win), c->vbox);
 	gtk_window_set_geometry_hints(GTK_WINDOW(c->win), NULL, &hints, GDK_HINT_MIN_SIZE);
 
+	updateindicator(c);
 	gtk_widget_show_all(c->win);
 	gtk_widget_grab_focus(GTK_WIDGET(c->view));
 

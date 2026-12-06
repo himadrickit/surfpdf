@@ -27,15 +27,29 @@ typedef enum { CSS_THEME_LIGHT, CSS_THEME_DARK } CssTheme;
 " --shadow-strong: rgb(60 56 54 / 0.22); --shadow-medium: rgb(60 56 54 / 0.20);" \
 " --shadow-soft: rgb(60 56 54 / 0.18); --toolbar-inner-glow: rgb(255 255 255 / 0.35); }\n"
 
+/* Toolbar placement and behaviour. Change these, then rebuild.
+ * CSS_TOOLBAR_EDGE: "bottom" or "top".
+ * CSS_TOOLBAR_AUTOHIDE: 1 to slide away, 0 to keep it visible.
+ * CSS_TOOLBAR_REVEAL_PX: cursor distance from that edge which reveals it. */
+#define CSS_TOOLBAR_EDGE "top"
+#define CSS_TOOLBAR_AUTOHIDE 1
+#define CSS_TOOLBAR_REVEAL_PX 90
+#define CSS_STRINGIFY_INNER(x) #x
+#define CSS_STRINGIFY(x) CSS_STRINGIFY_INNER(x)
+
 /* Shared sizes for both themes. Use CSS lengths (px, rem, etc.). */
 #define CSS_LAYOUT_ROOT \
 ":root {" \
+" --config-toolbar-edge: " CSS_TOOLBAR_EDGE ";" \
+" --config-toolbar-autohide: " CSS_STRINGIFY(CSS_TOOLBAR_AUTOHIDE) ";" \
+" --config-toolbar-reveal: " CSS_STRINGIFY(CSS_TOOLBAR_REVEAL_PX) "px;" \
 " --config-toolbar-bottom: 16px;" \
 " --config-toolbar-height: 40px;" \
 " --config-button-size: 32px;" \
 " --config-toolbar-radius: 13px;" \
 " --config-control-radius: 8px;" \
 " --config-panel-radius: 12px;" \
+" --config-sidebar-width: 300px;" \
 " --config-document-bottom-padding: 104px; }\n"
 
 /* Caller frees the returned CSS with g_free(). */

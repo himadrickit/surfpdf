@@ -39,6 +39,15 @@ Relative URLs inside injected CSS resolve against the viewer document, not
 against `user.css`. The selected theme uses pdf.js's `color-scheme` support
 and requires a WebKit version that supports its modern CSS `light-dark()`.
 
+## Floating toolbar
+
+In `css.h`, set `CSS_TOOLBAR_EDGE` to `"bottom"` or `"top"`,
+`CSS_TOOLBAR_AUTOHIDE` to `1` or `0`, and `CSS_TOOLBAR_REVEAL_PX` to the
+cursor activation distance. `CSS_LAYOUT_ROOT` contains toolbar dimensions,
+edge offset and `--config-sidebar-width`. Rebuild and reinstall after edits.
+The toolbar stays visible while a toolbar panel is open. It requires the
+updated `res/inject.js`; `make install` installs it.
+
 ## Page navigation
 
 Press Ctrl+G in either keyflavour, or `gp` in Vim mode, to open the native
